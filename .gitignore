@@ -1,0 +1,15 @@
+.gradle/
+build/
+app/build/
+local.properties
+laptop-server/jobs/
+laptop-server/models/
+*.apk
+*.aab
+*.onnx
+*.safetensors
+.DS_Store
+ios/build/
+ios/ipa_stage/
+ios/*.xcodeproj/
+ios/*.ipa

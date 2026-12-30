@@ -1,0 +1,50 @@
+name: Build iOS & iPadOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+
+      - name: Build unsigned Release .app (iPhone & iPad)
+        working-directory: ios
+        run: |
+          xcodebuild \
+            -project AIWarpStudio.xcodeproj \
+            -scheme AIWarpStudio \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO \
+            clean build
+
+      - name: Package unsigned .ipa
+        working-directory: ios
+        run: |
+          mkdir -p ipa_stage/Payload
+          cp -R "build/Build/Products/Release-iphoneos/AIWarpStudio.app" ipa_stage/Payload/
+          cd ipa_stage && zip -r -y "../AIWarpStudio-iOS-iPadOS.ipa" Payload
+
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AIWarpStudio-iOS-iPadOS-ipa
+          path: ios/AIWarpStudio-iOS-iPadOS.ipa
+          retention-days: 90
